@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Stage, Layer, Rect, Text, Group, Line } from "react-konva";
 import { Plus, Trash2, DoorOpen, AppWindow, Save, Ruler, Grid3X3, Home } from "lucide-react";
 import "./FloorPlan.css";
+import HousePreview from "./HousePreview.jsx";
 
 const SCALE = 48, WIDTH = 850, HEIGHT = 540;
 const starter = [
@@ -17,7 +18,9 @@ export default function FloorPlan() {
   });
   const [selectedId, setSelectedId] = useState(1);
   const [saved, setSaved] = useState(false);
+  const [show3D, setShow3D] = useState(false);
   const selected = rooms.find(r => r.id === selectedId);
+  if (show3D) return <HousePreview rooms={rooms} onBack={() => setShow3D(false)} />;
   const area = useMemo(() => rooms.reduce((sum, r) => sum + r.w * r.h, 0), [rooms]);
   function update(id, patch) { setRooms(current => current.map(r => r.id === id ? {...r, ...patch} : r)); setSaved(false); }
   function addRoom() {
@@ -30,7 +33,7 @@ export default function FloorPlan() {
   for (let x=0; x<=WIDTH; x+=24) grid.push(<Line key={"x"+x} points={[x,0,x,HEIGHT]} stroke="#292b32" strokeWidth={1} listening={false}/>);
   for (let y=0; y<=HEIGHT; y+=24) grid.push(<Line key={"y"+y} points={[0,y,WIDTH,y]} stroke="#292b32" strokeWidth={1} listening={false}/>);
   return <section className="floor-editor">
-    <header className="editor-header"><div><span className="gold-label">BUILDVIEW 3D / DESIGN STUDIO</span><h1>Floor Plan Editor</h1><p>Arrange rectangular rooms and define their dimensions.</p></div><button className="editor-save" onClick={save}><Save size={16}/>{saved ? "Saved" : "Save Plan"}</button></header>
+    <header className="editor-header"><div><span className="gold-label">BUILDVIEW 3D / DESIGN STUDIO</span><h1>Floor Plan Editor</h1><p>Arrange rectangular rooms and define their dimensions.</p></div><div className="editor-header-actions"><button className="preview-3d-button" onClick={() => setShow3D(true)}>View in 3D</button><button className="editor-save" onClick={save}><Save size={16}/>{saved ? "Saved" : "Save Plan"}</button></div></header>
     <div className="editor-workspace">
       <aside className="editor-tools"><span className="panel-label">DRAWING TOOLS</span><button className="tool-button" onClick={addRoom}><Plus size={17}/> Add Room</button><button className="tool-button" disabled={!selected} onClick={() => selected && update(selectedId,{doors:selected.doors+1})}><DoorOpen size={17}/> Add Door</button><button className="tool-button" disabled={!selected} onClick={() => selected && update(selectedId,{windows:selected.windows+1})}><AppWindow size={17}/> Add Window</button><button className="tool-button danger" disabled={!selected} onClick={remove}><Trash2 size={17}/> Delete Room</button><div className="tool-divider"/><span className="panel-label">PLAN SUMMARY</span><div className="editor-summary"><span>Rooms</span><strong>{rooms.length}</strong></div><div className="editor-summary"><span>Floor area</span><strong>{area.toFixed(2)} m²</strong></div></aside>
       <section className="drawing-area"><div className="canvas-toolbar"><span><Grid3X3 size={14}/> GRID VIEW</span><span>Metric · 1 unit = 1 metre</span></div><div className="canvas-scroll"><Stage width={WIDTH} height={HEIGHT}><Layer listening={false}>{grid}</Layer><Layer>{rooms.map(room=><Group key={room.id} x={room.x} y={room.y} draggable onClick={()=>setSelectedId(room.id)} onTap={()=>setSelectedId(room.id)} onDragEnd={e=>update(room.id,{x:Math.max(0,e.target.x()),y:Math.max(0,e.target.y())})}><Rect width={room.w*SCALE} height={room.h*SCALE} fill={selectedId===room.id?"#393127":"#25272e"} stroke={selectedId===room.id?"#d1ad70":"#85858e"} strokeWidth={selectedId===room.id?3:2}/><Text text={room.name} x={4} y={room.h*SCALE/2-17} width={room.w*SCALE-8} align="center" fontSize={13} fill="#f3eee4"/><Text text={room.w+"m × "+room.h+"m"} x={4} y={room.h*SCALE/2+5} width={room.w*SCALE-8} align="center" fontSize={11} fill="#d1ad70"/><Text text={"D:"+room.doors+"  W:"+room.windows} x={4} y={room.h*SCALE-20} width={room.w*SCALE-8} align="center" fontSize={10} fill="#83b9d8"/></Group>)}</Layer></Stage></div><div className="canvas-footer"><span>TOP VIEW · METRIC UNITS</span><span>{rooms.length} rooms</span></div></section>
