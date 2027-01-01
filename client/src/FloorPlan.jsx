@@ -21,8 +21,8 @@ export default function FloorPlan() {
   const [saved, setSaved] = useState(false);
   const [show3D, setShow3D] = useState(false);
   const selected = rooms.find(r => r.id === selectedId);
-  if (show3D) return <HousePreview rooms={rooms} onBack={() => setShow3D(false)} />;
   const area = useMemo(() => rooms.reduce((sum, r) => sum + r.w * r.h, 0), [rooms]);
+  if (show3D) return <HousePreview rooms={rooms} onBack={() => setShow3D(false)} />;
   function update(id, patch) { setRooms(current => current.map(r => r.id === id ? {...r, ...patch} : r)); setSaved(false); }
   function addRoom() {
     const room = { id: Date.now(), name: "New Room", x: 80 + (rooms.length % 4) * 65, y: 80 + (rooms.length % 3) * 65, w: 4, h: 3, doors: 0, windows: 0 };
