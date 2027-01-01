@@ -1,3 +1,4 @@
+import React from "react";
 import { useMemo, useState } from "react";
 import { Box, LayoutDashboard, FolderKanban, Users, Settings, Ruler, Plus, Search, Bell, ArrowUpRight, Clock3, CheckCircle2, MoreHorizontal, Home, X } from "lucide-react";
 import FloorPlan from "./FloorPlan.jsx";
