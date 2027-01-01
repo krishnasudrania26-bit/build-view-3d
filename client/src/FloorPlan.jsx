@@ -20,8 +20,23 @@ export default function FloorPlan() {
   const [selectedId, setSelectedId] = useState(1);
   const [saved, setSaved] = useState(false);
   const [show3D, setShow3D] = useState(false);
+  const [floorRate, setFloorRate] = useState(1200);
+  const [paintRate, setPaintRate] = useState(280);
+  const [paintCoverage, setPaintCoverage] = useState(10);
+  const [paintCoats, setPaintCoats] = useState(2);
   const selected = rooms.find(r => r.id === selectedId);
   const area = useMemo(() => rooms.reduce((sum, r) => sum + r.w * r.h, 0), [rooms]);
+  const estimate = useMemo(() => {
+    const wallArea = rooms.reduce((sum, room) => {
+      const gross = 2 * (room.w + room.h) * 2.8;
+      const openings = (Number(room.doors) || 0) * 1.8 + (Number(room.windows) || 0) * 1.2;
+      return sum + Math.max(0, gross - openings);
+    }, 0);
+    const litres = wallArea * paintCoats / Math.max(1, paintCoverage);
+    const flooring = area * floorRate;
+    const painting = litres * paintRate;
+    return { wallArea, litres, flooring, painting, total: flooring + painting };
+  }, [rooms, area, floorRate, paintRate, paintCoverage, paintCoats]);
   if (show3D) return <HousePreview rooms={rooms} onBack={() => setShow3D(false)} />;
   function update(id, patch) { setRooms(current => current.map(r => r.id === id ? {...r, ...patch} : r)); setSaved(false); }
   function addRoom() {
