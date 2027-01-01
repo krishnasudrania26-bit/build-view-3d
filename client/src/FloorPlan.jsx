@@ -1,3 +1,4 @@
+import React from "react";
 import { useMemo, useState } from "react";
 import { Stage, Layer, Rect, Text, Group, Line } from "react-konva";
 import { Plus, Trash2, DoorOpen, AppWindow, Save, Ruler, Grid3X3, Home } from "lucide-react";
